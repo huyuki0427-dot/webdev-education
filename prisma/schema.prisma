@@ -1,0 +1,125 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("student")
+  industry  String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  progress UserProgress[]
+
+  @@index([email])
+  @@map("users")
+}
+
+model Module {
+  id           Int    @id @default(autoincrement())
+  title        String
+  description  String
+  icon         String
+  color        String
+  sortOrder    Int    @map("sort_order")
+  totalLessons Int    @map("total_lessons")
+
+  lessons Lesson[]
+  quizzes Quiz[]
+
+  @@index([sortOrder])
+  @@map("modules")
+}
+
+model Lesson {
+  id               String  @id @default(uuid())
+  moduleId         Int     @map("module_id")
+  title            String
+  subtitle         String?
+  description      String
+  sortOrder        Int     @map("sort_order")
+  hasMockup        Boolean @default(false) @map("has_mockup")
+  mockupType       String? @map("mockup_type")
+  content          Json    @default("{}")
+  estimatedMinutes Int     @default(10) @map("estimated_minutes")
+
+  module   Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  hotspots MockupHotspot[]
+  progress UserProgress[]
+
+  @@index([moduleId, sortOrder])
+  @@map("lessons")
+}
+
+model MockupHotspot {
+  id          String  @id @default(uuid())
+  lessonId    String  @map("lesson_id")
+  elementId   String  @map("element_id")
+  term        String
+  termEn      String  @map("term_en")
+  description String
+  codeExample String? @map("code_example")
+  analogy     Json?
+  sortOrder   Int     @map("sort_order")
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId])
+  @@map("mockup_hotspots")
+}
+
+model GlossaryTerm {
+  id           String   @id @default(uuid())
+  term         String
+  termEn       String   @map("term_en")
+  category     String
+  description  String
+  codeExample  String?  @map("code_example")
+  analogy      Json?
+  relatedTerms String[] @map("related_terms")
+
+  @@index([category])
+  @@index([term])
+  @@map("glossary_terms")
+}
+
+model UserProgress {
+  id          String    @id @default(uuid())
+  userId      String    @map("user_id")
+  lessonId    String    @map("lesson_id")
+  isCompleted Boolean   @default(false) @map("is_completed")
+  completedAt DateTime? @map("completed_at")
+  quizScore   Int?      @map("quiz_score")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+  @@map("user_progress")
+}
+
+model Quiz {
+  id              String  @id @default(uuid())
+  moduleId        Int     @map("module_id")
+  question        String
+  questionType    String  @map("question_type")
+  options         Json?
+  correctAnswer   String  @map("correct_answer")
+  explanation     String
+  mockupElementId String? @map("mockup_element_id")
+  sortOrder       Int     @map("sort_order")
+
+  module Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@index([moduleId])
+  @@map("quizzes")
+}
