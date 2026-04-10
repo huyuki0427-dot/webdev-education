@@ -1,12 +1,9 @@
 import { prisma } from "@/lib/prisma";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { ModuleList } from "./module-list";
 
 export const dynamic = "force-dynamic";
 
 export default async function LearnPage() {
-  const session = await getServerSession(authOptions);
   const modules = await prisma.module.findMany({
     orderBy: { sortOrder: "asc" },
     include: {
@@ -16,25 +13,6 @@ export default async function LearnPage() {
       },
     },
   });
-
-  let progressMap: Record<number, { completed: number; total: number }> = {};
-
-  if (session?.user?.id) {
-    const progress = await prisma.userProgress.findMany({
-      where: { userId: session.user.id, isCompleted: true },
-      select: { lesson: { select: { moduleId: true } } },
-    });
-
-    for (const mod of modules) {
-      const completedCount = progress.filter(
-        (p) => p.lesson.moduleId === mod.id
-      ).length;
-      progressMap[mod.id] = {
-        completed: completedCount,
-        total: mod.lessons.length,
-      };
-    }
-  }
 
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-8">
@@ -54,8 +32,6 @@ export default async function LearnPage() {
           sortOrder: m.sortOrder,
           totalLessons: m.totalLessons,
         }))}
-        progressMap={progressMap}
-        isLoggedIn={!!session}
       />
     </div>
   );

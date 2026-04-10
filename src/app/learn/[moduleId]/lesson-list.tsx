@@ -8,7 +8,6 @@ import {
   Search,
   Server,
   Sparkles,
-  CheckCircle2,
   Clock,
   ArrowLeft,
   Zap,
@@ -16,7 +15,6 @@ import {
 import { Card, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 
 const iconMap: Record<string, React.ElementType> = {
   globe: Globe,
@@ -35,7 +33,6 @@ interface LessonData {
   sortOrder: number;
   hasMockup: boolean;
   estimatedMinutes: number;
-  isCompleted: boolean;
 }
 
 interface LessonListProps {
@@ -43,8 +40,6 @@ interface LessonListProps {
   moduleDescription: string;
   moduleIcon: string;
   moduleColor: string;
-  progressPercent: number;
-  totalCompleted: number;
   totalLessons: number;
   lessons: LessonData[];
   moduleId: number;
@@ -55,15 +50,11 @@ export function LessonList({
   moduleDescription,
   moduleIcon,
   moduleColor,
-  progressPercent,
-  totalCompleted,
   totalLessons,
   lessons,
   moduleId,
 }: LessonListProps) {
   const Icon = iconMap[moduleIcon] || Globe;
-
-  const firstIncomplete = lessons.find((l) => !l.isCompleted);
 
   return (
     <div>
@@ -88,83 +79,50 @@ export function LessonList({
             <p className="text-muted-foreground">{moduleDescription}</p>
           </div>
         </div>
-        <div className="space-y-1">
-          <div className="flex justify-between text-sm text-muted-foreground">
-            <span>
-              {totalCompleted} / {totalLessons} 완료
-            </span>
-            <span>{progressPercent}%</span>
-          </div>
-          <Progress value={progressPercent} className="h-2" />
-        </div>
+        <p className="text-sm text-muted-foreground">{totalLessons}개 레슨</p>
       </div>
 
       {/* Lesson cards */}
       <div className="space-y-3">
-        {lessons.map((lesson) => {
-          const isCurrent = firstIncomplete?.id === lesson.id;
-
-          return (
-            <Link
-              key={lesson.id}
-              href={`/learn/${moduleId}/${lesson.id}`}
-            >
-              <Card
-                className={`transition-all hover:shadow-md ${
-                  isCurrent ? "ring-2 ring-primary" : ""
-                }`}
-              >
-                <CardHeader className="py-4">
-                  <div className="flex items-center gap-4">
-                    <div
-                      className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold ${
-                        lesson.isCompleted
-                          ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300"
-                          : isCurrent
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted text-muted-foreground"
-                      }`}
-                    >
-                      {lesson.isCompleted ? (
-                        <CheckCircle2 className="h-5 w-5" />
-                      ) : (
-                        lesson.sortOrder
+        {lessons.map((lesson) => (
+          <Link
+            key={lesson.id}
+            href={`/learn/${moduleId}/${lesson.id}`}
+          >
+            <Card className="transition-all hover:shadow-md">
+              <CardHeader className="py-4">
+                <div className="flex items-center gap-4">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground text-sm font-bold">
+                    {lesson.sortOrder}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-semibold">{lesson.title}</h3>
+                      {lesson.hasMockup && (
+                        <Badge
+                          variant="secondary"
+                          className="text-xs gap-1"
+                        >
+                          <Zap className="h-3 w-3" />
+                          인터랙티브
+                        </Badge>
                       )}
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-semibold">{lesson.title}</h3>
-                        {lesson.hasMockup && (
-                          <Badge
-                            variant="secondary"
-                            className="text-xs gap-1"
-                          >
-                            <Zap className="h-3 w-3" />
-                            인터랙티브
-                          </Badge>
-                        )}
-                      </div>
-                      {lesson.subtitle && (
-                        <p className="text-sm text-muted-foreground">
-                          {lesson.subtitle}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground shrink-0">
-                      <Clock className="h-3 w-3" />
-                      {lesson.estimatedMinutes}분
-                    </div>
-                    {isCurrent && (
-                      <Button size="sm" className="shrink-0">
-                        이어서 학습
-                      </Button>
+                    {lesson.subtitle && (
+                      <p className="text-sm text-muted-foreground">
+                        {lesson.subtitle}
+                      </p>
                     )}
                   </div>
-                </CardHeader>
-              </Card>
-            </Link>
-          );
-        })}
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground shrink-0">
+                    <Clock className="h-3 w-3" />
+                    {lesson.estimatedMinutes}분
+                  </div>
+                </div>
+              </CardHeader>
+            </Card>
+          </Link>
+        ))}
       </div>
     </div>
   );

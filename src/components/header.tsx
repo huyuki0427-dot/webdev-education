@@ -1,37 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useSession, signOut } from "next-auth/react";
 import { useTheme } from "next-themes";
 import { useState, useEffect } from "react";
 import {
   GraduationCap,
   BookOpen,
   Library,
-  BarChart3,
   Sun,
   Moon,
   Menu,
   X,
-  LogOut,
-  User,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
 const navLinks = [
   { href: "/learn", label: "학습하기", icon: BookOpen },
   { href: "/glossary", label: "용어사전", icon: Library },
-  { href: "/my-learning", label: "내 학습", icon: BarChart3 },
 ];
 
 export function Header() {
-  const { data: session } = useSession();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -77,42 +65,6 @@ export function Header() {
               )}
               <span className="sr-only">테마 변경</span>
             </Button>
-          )}
-
-          {/* User menu / Login */}
-          {session ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={<Button variant="ghost" className="gap-2 px-2" />}
-              >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-muted text-xs font-medium">
-                  {session.user.name?.charAt(0)}
-                </span>
-                <span className="hidden sm:inline text-sm">
-                  {session.user.name}
-                </span>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  render={<Link href="/my-learning" />}
-                  className="gap-2"
-                >
-                  <User className="h-4 w-4" />
-                  내 학습
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => signOut({ callbackUrl: "/" })}
-                  className="gap-2"
-                >
-                  <LogOut className="h-4 w-4" />
-                  로그아웃
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-            <Link href="/login">
-              <Button size="sm">로그인</Button>
-            </Link>
           )}
 
           {/* Mobile menu button */}

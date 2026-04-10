@@ -1,8 +1,8 @@
 import { prisma } from "@/lib/prisma";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import { LessonContent } from "./lesson-content";
+
+export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: { moduleId: string; lessonId: string };
@@ -21,21 +21,6 @@ export default async function LessonPage({ params }: PageProps) {
   });
 
   if (!lesson || lesson.moduleId !== moduleId) notFound();
-
-  const session = await getServerSession(authOptions);
-  let isCompleted = false;
-
-  if (session?.user?.id) {
-    const progress = await prisma.userProgress.findUnique({
-      where: {
-        userId_lessonId: {
-          userId: session.user.id,
-          lessonId: lesson.id,
-        },
-      },
-    });
-    isCompleted = progress?.isCompleted ?? false;
-  }
 
   const content = lesson.content as {
     sections?: Array<{ title: string; body: string }>;
@@ -63,9 +48,6 @@ export default async function LessonPage({ params }: PageProps) {
           codeExample: h.codeExample,
           analogy: h.analogy as Record<string, string> | null,
         }))}
-        isCompleted={isCompleted}
-        isLoggedIn={!!session}
-        userIndustry={session?.user?.industry || null}
       />
     </div>
   );

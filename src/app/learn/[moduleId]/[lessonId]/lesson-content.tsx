@@ -2,18 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
-  CheckCircle2,
   Code2,
   Building2,
-  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 
@@ -39,9 +36,6 @@ interface LessonContentProps {
   mockupType: string | null;
   sections: Array<{ title: string; body: string }>;
   hotspots: HotspotData[];
-  isCompleted: boolean;
-  isLoggedIn: boolean;
-  userIndustry: string | null;
 }
 
 function SearchPortalMockup({
@@ -99,7 +93,6 @@ function SearchPortalMockup({
       </HotspotArea>
 
       <div className="p-6 space-y-4">
-        {/* Header with login */}
         <div className="flex justify-between items-center">
           <span className="font-bold text-lg">SearchPortal</span>
           <HotspotArea elementId="login-link">
@@ -109,7 +102,6 @@ function SearchPortalMockup({
           </HotspotArea>
         </div>
 
-        {/* Search area */}
         <div className="flex gap-2">
           <HotspotArea elementId="search-input" className="flex-1">
             <div className="border rounded-lg px-4 py-3 text-sm text-muted-foreground bg-background">
@@ -123,7 +115,6 @@ function SearchPortalMockup({
           </HotspotArea>
         </div>
 
-        {/* Results */}
         <HotspotArea elementId="search-results" className="p-2">
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
@@ -141,7 +132,6 @@ function SearchPortalMockup({
 }
 
 export function LessonContent({
-  lessonId,
   moduleId,
   moduleTitle,
   moduleColor,
@@ -152,34 +142,8 @@ export function LessonContent({
   mockupType,
   sections,
   hotspots,
-  isCompleted: initialCompleted,
-  isLoggedIn,
-  userIndustry,
 }: LessonContentProps) {
-  const router = useRouter();
   const [activeHotspot, setActiveHotspot] = useState<HotspotData | null>(null);
-  const [completed, setCompleted] = useState(initialCompleted);
-  const [completing, setCompleting] = useState(false);
-
-  async function handleComplete() {
-    if (!isLoggedIn || completed) return;
-    setCompleting(true);
-
-    try {
-      const res = await fetch("/api/progress", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lessonId }),
-      });
-
-      if (res.ok) {
-        setCompleted(true);
-        router.refresh();
-      }
-    } finally {
-      setCompleting(false);
-    }
-  }
 
   return (
     <div>
@@ -215,7 +179,6 @@ export function LessonContent({
               activeHotspot={activeHotspot?.elementId || null}
             />
 
-            {/* Hotspot detail */}
             <AnimatePresence mode="wait">
               {activeHotspot && (
                 <motion.div
@@ -259,11 +222,7 @@ export function LessonContent({
                             업종별 비유
                           </div>
                           <Tabs
-                            defaultValue={
-                              userIndustry && activeHotspot.analogy[userIndustry]
-                                ? userIndustry
-                                : Object.keys(activeHotspot.analogy)[0]
-                            }
+                            defaultValue={Object.keys(activeHotspot.analogy)[0]}
                           >
                             <TabsList className="h-8">
                               {Object.keys(activeHotspot.analogy).map(
@@ -329,24 +288,6 @@ export function LessonContent({
             <Card className="p-8 text-center text-muted-foreground">
               <p>이 레슨의 콘텐츠는 준비 중입니다.</p>
             </Card>
-          )}
-
-          {/* Complete button */}
-          {isLoggedIn && (
-            <div className="pt-4">
-              <Button
-                onClick={handleComplete}
-                disabled={completed || completing}
-                className="gap-2"
-                variant={completed ? "outline" : "default"}
-              >
-                {completing && (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                )}
-                {completed && <CheckCircle2 className="h-4 w-4" />}
-                {completed ? "학습 완료!" : "학습 완료하기"}
-              </Button>
-            </div>
           )}
         </div>
       </div>

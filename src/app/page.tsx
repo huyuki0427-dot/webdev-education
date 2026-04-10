@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useSession } from "next-auth/react";
 import { motion } from "framer-motion";
 import {
   Globe,
@@ -97,8 +96,6 @@ function MiniDemo() {
 }
 
 export default function LandingPage() {
-  const { data: session } = useSession();
-
   return (
     <div className="mx-auto max-w-[1200px] px-4">
       {/* Hero */}
@@ -126,9 +123,9 @@ export default function LandingPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
             >
-              <Link href={session ? "/learn" : "/register"}>
+              <Link href="/learn">
                 <Button size="lg" className="gap-2">
-                  {session ? "학습 계속하기" : "무료로 시작하기"}
+                  학습 시작하기
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
@@ -199,9 +196,9 @@ export default function LandingPage() {
       <section className="py-16 text-center border-t">
         <h2 className="text-2xl md:text-3xl font-bold mb-4">지금 시작하세요</h2>
         <p className="text-muted-foreground mb-8">완전 무료</p>
-        <Link href={session ? "/learn" : "/register"}>
+        <Link href="/learn">
           <Button size="lg" className="gap-2">
-            {session ? "학습 계속하기" : "무료로 시작하기"}
+            학습 시작하기
             <ArrowRight className="h-4 w-4" />
           </Button>
         </Link>
